@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><title>WaitList Fund: model parity test</title>
+<style>body{font:14px system-ui;margin:2rem}pre{background:#f4f4f4;padding:1rem}</style></head>
+<body>
+<h1>Browser model vs Python model</h1>
+<p>Loads the exported model and 50 held-out listings, and compares browser probabilities with
+the probabilities sklearn produced in the notebook.</p>
+<pre id="out">running...</pre>
+<script type="module">
+import { loadModel } from "./js/model.js";
+const out = document.getElementById("out");
+try {
+  const model = await loadModel("data/model.json");
+  const fx = await (await fetch("data/parity_fixture.json")).json();
+  let maxDiff = 0;
+  fx.rows.forEach((row, i) => {
+    const p = model.predict(row, fx.rescuer_listings[i]).proba;
+    p.forEach((v, k) => { maxDiff = Math.max(maxDiff, Math.abs(v - fx.expected_proba[i][k])); });
+  });
+  const pass = maxDiff < 1e-5;
+  out.textContent = `rows: ${fx.rows.length}\nmax |browser - python|: ${maxDiff.toExponential(3)}\n${pass ? "PASS" : "FAIL"}`;
+  document.title = pass ? "PASS" : "FAIL";
+} catch (e) { out.textContent = "ERROR " + e; document.title = "ERROR"; }
+</script>
+</body></html>
