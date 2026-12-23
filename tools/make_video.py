@@ -39,7 +39,14 @@ def cover(path):
     im = Image.new("RGB", (W, H), "#fff8ef")
     d = ImageDraw.Draw(im)
     d.rectangle([0, 0, W, 14], fill="#d9692b")
-    d.text((80, 170), "⏳ WaitList Fund", font=font(84, True), fill="#3b2414")
+    # hourglass drawn as shapes (Windows fonts have no glyph for the emoji)
+    x0, y0 = 80, 182
+    d.rectangle([x0, y0, x0 + 56, y0 + 8], fill="#3b2414")
+    d.rectangle([x0, y0 + 92, x0 + 56, y0 + 100], fill="#3b2414")
+    d.polygon([(x0 + 6, y0 + 8), (x0 + 50, y0 + 8), (x0 + 28, y0 + 50)], fill="#d9692b")
+    d.polygon([(x0 + 28, y0 + 50), (x0 + 6, y0 + 92), (x0 + 50, y0 + 92)], outline="#d9692b", width=4)
+    d.polygon([(x0 + 16, y0 + 92), (x0 + 40, y0 + 92), (x0 + 28, y0 + 74)], fill="#d9692b")
+    d.text((165, 170), "WaitList Fund", font=font(84, True), fill="#3b2414")
     d.text((80, 300), "Sponsor the wait of the rescue animals", font=font(46), fill="#3b2414")
     d.text((80, 360), "who will wait the longest.", font=font(46), fill="#3b2414")
     d.text((80, 480), f"Model trained on {rows:,} PetFinder.my listings · runs in the browser · $0 to host",

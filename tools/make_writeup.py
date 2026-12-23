@@ -3,7 +3,7 @@ Every number comes from web/data/model.json, so nothing in the writeup is typed 
 
 usage: python tools/make_writeup.py web/data/model.json WRITEUP.md DEMO_URL REPO_URL VIDEO_URL
 """
-import sys, json
+import os, sys, json
 
 mj = json.load(open(sys.argv[1]))
 out = sys.argv[2]
@@ -16,6 +16,15 @@ tab = m["gradient boosting (tabular only)"]
 sp = mj["spotlight"]
 size_kb = round(len(json.dumps(mj, separators=(",", ":"))) / 1024)
 p = lambda v: f"{round(v * 100)}%"
+# Optional: metrics from re-running the attached notebook on Kaggle (different library versions)
+repro = ""
+if os.environ.get("KAGGLE_MODEL"):
+    km = {r["model"]: r for r in json.load(open(os.environ["KAGGLE_MODEL"]))["cv_metrics"]}
+    kb = km["gradient boosting (tabular + text)"]
+    repro = (f"\n*Reproducibility:* the tables above come from the run that produced the deployed model. "
+             f"Re-running the attached notebook on Kaggle, which has a different scikit-learn version, gives "
+             f"the same picture within about 0.01 (QWK {kb['qwk_argmax']}, log loss {kb['log_loss']}, "
+             f"AUC {kb['auc_long_stay(>=31d)']}).\n")
 
 rows = "\n".join(
     f"| {r['model']} | {r['qwk_argmax']} | {r['log_loss']} | {r['auc_long_stay(>=31d)']} |"
@@ -43,7 +52,7 @@ WaitList Fund is a static web app that runs its model entirely in the visitor's 
    editable changes (photos, video, vaccination, fee, name) that historical data links with faster
    adoption. An optional pay-what-you-want **Boost pack** pins the animal to the top for 7 days.
 3. **Share cards (community).** One click makes a 1080×1080 image ("Help Milo through the wait:
-   RM 240 to go") for WhatsApp, Instagram or Facebook. Shares link back to the pet's sponsor page.
+   RM 240 to go") for WhatsApp, Instagram or Facebook, showing how much the animal still needs.
 
 ## Who pays, and how the money arrives
 * **Donors** pay through a hosted checkout link (Stripe Payment Link, ToyyibPay or Billplz) owned by
@@ -56,8 +65,8 @@ WaitList Fund is a static web app that runs its model entirely in the visitor's 
 * **Simulated in the demo:** all payments, the matching pool and Boost purchases. No real money moves.
 
 **Abuse safeguards:** payment providers handle card fraud. The site adds a hidden honeypot field,
-a per-device cooldown between payments, amount limits (RM 2–5,000), and matching that only counts
-settled payments.
+a per-device cooldown between payments and amount limits (RM 2–5,000). In production, matching
+would only count payments the provider has confirmed as settled.
 
 ## Data science
 **Data.** PetFinder.my Adoption Prediction starter dataset: {mj['trained_on_rows']:,} listings with
@@ -88,6 +97,7 @@ They were never adopted within 100 days {p(sp['top10pct_not_adopted_rate'])} of 
 A calibration table (predicted vs observed rate by decile) is in the notebook and in the app's
 "How it works" tab. Slice analysis covers species, age bands, photo counts, short descriptions and
 single-listing rescuers.
+{repro}
 
 **Browser export.** Trees and text weights are exported to JSON ({size_kb} KB). A parity test
 (`test.html`) checks that browser probabilities match sklearn to within 1e-5 on 50 held-out listings.

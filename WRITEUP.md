@@ -1,6 +1,6 @@
 # WaitList Fund: sponsor the wait of the animals who will wait longest
 
-**Live demo:** <demo link> · **Code:** <repo link> · **Video:** <video link>
+**Live demo:** https://abedeenhanzalah.github.io/waitlist-fund/ · **Code:** https://github.com/abedeenhanzalah/waitlist-fund · **Video:** https://youtu.be/QhB5yUEF6zA
 
 ## The problem
 A shelter pays for food and care every day an animal waits. The animals that wait longest (older,
@@ -20,7 +20,7 @@ WaitList Fund is a static web app that runs its model entirely in the visitor's 
    editable changes (photos, video, vaccination, fee, name) that historical data links with faster
    adoption. An optional pay-what-you-want **Boost pack** pins the animal to the top for 7 days.
 3. **Share cards (community).** One click makes a 1080×1080 image ("Help Milo through the wait:
-   RM 240 to go") for WhatsApp, Instagram or Facebook. Shares link back to the pet's sponsor page.
+   RM 240 to go") for WhatsApp, Instagram or Facebook, showing how much the animal still needs.
 
 ## Who pays, and how the money arrives
 * **Donors** pay through a hosted checkout link (Stripe Payment Link, ToyyibPay or Billplz) owned by
@@ -33,8 +33,8 @@ WaitList Fund is a static web app that runs its model entirely in the visitor's 
 * **Simulated in the demo:** all payments, the matching pool and Boost purchases. No real money moves.
 
 **Abuse safeguards:** payment providers handle card fraud. The site adds a hidden honeypot field,
-a per-device cooldown between payments, amount limits (RM 2–5,000), and matching that only counts
-settled payments.
+a per-device cooldown between payments and amount limits (RM 2–5,000). In production, matching
+would only count payments the provider has confirmed as settled.
 
 ## Data science
 **Data.** PetFinder.my Adoption Prediction starter dataset: 14,993 listings with
@@ -69,6 +69,9 @@ They were never adopted within 100 days 63% of the time, versus 28% overall.
 A calibration table (predicted vs observed rate by decile) is in the notebook and in the app's
 "How it works" tab. Slice analysis covers species, age bands, photo counts, short descriptions and
 single-listing rescuers.
+
+*Reproducibility:* the tables above come from the run that produced the deployed model. Re-running the attached notebook on Kaggle, which has a different scikit-learn version, gives the same picture within about 0.01 (QWK 0.3302, log loss 1.362, AUC 0.693).
+
 
 **Browser export.** Trees and text weights are exported to JSON (1322 KB). A parity test
 (`test.html`) checks that browser probabilities match sklearn to within 1e-5 on 50 held-out listings.
