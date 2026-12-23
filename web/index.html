@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WaitList Fund: sponsor the wait of rescue animals</title>
+<meta name="description" content="Data-driven fundraising for rescue animals. Every pet gets a transparent goal based on how long it is likely to wait for adoption.">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <span class="logo" aria-hidden="true">⏳</span>
+    <div>
+      <h1>WaitList Fund</h1>
+      <p class="tag">Donations go to the animals who will wait the longest.</p>
+    </div>
+  </div>
+  <nav role="tablist" aria-label="Sections">
+    <button role="tab" aria-selected="true" data-tab="donate">Sponsor the wait</button>
+    <button role="tab" aria-selected="false" data-tab="doctor">Listing Doctor</button>
+    <button role="tab" aria-selected="false" data-tab="how">How it works &amp; costs</button>
+  </nav>
+</header>
+
+<div class="demo-banner" role="note">
+  Demo: payments are <strong>simulated</strong> and no money moves. The pets are historical listings from the
+  PetFinder.my starter dataset (2018–19), with contact details removed.
+</div>
+
+<main>
+  <!-- DONATE -->
+  <section id="tab-donate" class="tab" role="tabpanel">
+    <div class="pool" id="pool"></div>
+    <div class="toolbar">
+      <label>Show
+        <select id="filter-type"><option value="all">all animals</option><option value="1">dogs</option><option value="2">cats</option></select>
+      </label>
+      <label>Sort by
+        <select id="sort"><option value="long">likely to wait longest</option><option value="goal">furthest from goal</option><option value="young">youngest</option></select>
+      </label>
+    </div>
+    <div id="grid" class="grid" aria-live="polite"></div>
+  </section>
+
+  <!-- LISTING DOCTOR -->
+  <section id="tab-doctor" class="tab" role="tabpanel" hidden>
+    <div class="doctor">
+      <form id="doctor-form" class="card form" autocomplete="off">
+        <h2>Check a listing before you post it</h2>
+        <p class="muted">The model estimates how quickly listings like this were adopted on PetFinder.my, and which
+          parts you can change are linked with faster adoption.</p>
+        <div class="row">
+          <label>Animal <select name="Type"><option value="1">Dog</option><option value="2">Cat</option></select></label>
+          <label>Name <input name="Name" placeholder="e.g. Milo" maxlength="40"></label>
+          <label>Age (months) <input name="Age" type="number" min="0" max="250" value="3" required></label>
+        </div>
+        <div class="row">
+          <label>Breed <select name="Breed1" id="breed-select"></select></label>
+          <label>Gender <select name="Gender"><option value="1">Male</option><option value="2">Female</option><option value="3">Mixed (group)</option></select></label>
+          <label>Size when grown <select name="MaturitySize"><option value="1">Small</option><option value="2" selected>Medium</option><option value="3">Large</option><option value="4">Extra large</option></select></label>
+        </div>
+        <div class="row">
+          <label>Fur <select name="FurLength"><option value="1">Short</option><option value="2">Medium</option><option value="3">Long</option></select></label>
+          <label>Main colour <select name="Color1" id="color-select"></select></label>
+          <label>Number of colours <input name="n_colors_ui" type="number" min="1" max="3" value="1"></label>
+        </div>
+        <div class="row">
+          <label>Vaccinated <select name="Vaccinated"><option value="1">Yes</option><option value="2">No</option><option value="3" selected>Not sure</option></select></label>
+          <label>Dewormed <select name="Dewormed"><option value="1">Yes</option><option value="2">No</option><option value="3" selected>Not sure</option></select></label>
+          <label>Sterilised <select name="Sterilized"><option value="1">Yes</option><option value="2" selected>No</option><option value="3">Not sure</option></select></label>
+        </div>
+        <div class="row">
+          <label>Health <select name="Health"><option value="1">Healthy</option><option value="2">Minor injury</option><option value="3">Serious injury</option></select></label>
+          <label>Adoption fee (RM) <input name="Fee" type="number" min="0" max="3000" value="0"></label>
+          <label>State <select name="State" id="state-select"></select></label>
+        </div>
+        <div class="row">
+          <label>Photos <input name="PhotoAmt" type="number" min="0" max="30" value="1"></label>
+          <label>Videos <input name="VideoAmt" type="number" min="0" max="8" value="0"></label>
+          <label>Pets you have listed before <input name="rescuer_listings" type="number" min="1" max="500" value="1"></label>
+        </div>
+        <label class="full">Description
+          <textarea name="Description" rows="5" placeholder="Personality, habits, health, what kind of home suits them…"></textarea>
+        </label>
+        <input type="text" name="website" class="hp" tabindex="-1" aria-hidden="true" autocomplete="off">
+        <button type="submit" class="primary">Check listing</button>
+      </form>
+      <div id="doctor-result" class="card result" aria-live="polite">
+        <p class="muted">Fill in the listing and press <strong>Check listing</strong>.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- HOW -->
+  <section id="tab-how" class="tab" role="tabpanel" hidden>
+    <div class="card prose" id="how"></div>
+  </section>
+</main>
+
+<!-- donate dialog -->
+<dialog id="donate-dialog">
+  <form method="dialog" id="donate-form">
+    <h2 id="dd-title">Sponsor the wait</h2>
+    <p id="dd-sub" class="muted"></p>
+    <div class="amounts" id="dd-amounts"></div>
+    <label>Other amount (RM) <input type="number" id="dd-custom" min="2" max="5000" step="1"></label>
+    <p id="dd-match" class="match"></p>
+    <input type="text" name="website" class="hp" tabindex="-1" aria-hidden="true" autocomplete="off">
+    <menu>
+      <button value="cancel" type="button" id="dd-cancel">Cancel</button>
+      <button value="ok" class="primary" id="dd-pay">Simulate payment</button>
+    </menu>
+    <p class="tiny muted">In production this button opens the shelter's own hosted checkout (e.g. Stripe Payment Link /
+      ToyyibPay bill) tagged with this pet's ID. WaitList Fund never holds the money.</p>
+  </form>
+</dialog>
+
+<div id="toast" role="status" aria-live="polite"></div>
+<footer>
+  Built for the <a href="https://www.kaggle.com/competitions/petfinder-ai-fur-good" rel="noopener">PetFinder.my AI Fur Good</a> hackathon.
+  The model runs entirely in your browser; no data leaves this page.
+  <a href="test.html">Model parity test</a>
+</footer>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

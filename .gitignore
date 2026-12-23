@@ -1,0 +1,9 @@
+/_synthetic/
+/_synthetic_out/
+/data/
+/output/
+__pycache__/
+*.pyc
+kaggle.json
+access_token
+USER_STEPS.md
